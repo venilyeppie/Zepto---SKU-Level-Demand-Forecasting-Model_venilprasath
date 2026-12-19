@@ -17,3 +17,10 @@
 * **`data/clean_daily_sales.csv`:** 30,324 rows, 33 SKUs, 254 blank `units_sold` values.
 * **`data/weekly_demand.csv`:** 4,332 rows; the 3 new SKUs (`SKU031`–`SKU033`) have 4 weeks each.
 
+
+### B3 — Top 3 SKUs per Category by 4-Week Forecast INR Value
+
+| category | rank_in_category | sku_id | sku_name | forecast_units_4w | forecast_value_inr | category_value_inr | share_pct |
+| :--- | :---: | :--- | :--- | ---: | ---: | ---: | ---: |
+| ... | 1 | ... | ... | ... | INR ... | INR ... | ... |
+
