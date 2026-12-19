@@ -20,7 +20,24 @@
 
 ### B3 — Top 3 SKUs per Category by 4-Week Forecast INR Value
 
-| category | rank_in_category | sku_id | sku_name | forecast_units_4w | forecast_value_inr | category_value_inr | share_pct |
-| :--- | :---: | :--- | :--- | ---: | ---: | ---: | ---: |
-| ... | 1 | ... | ... | ... | INR ... | INR ... | ... |
-
+```text
+category        rank_in_category sku_id sku_name              forecast_units_4w forecast_value_inr category_value_inr share_pct
+Beverages                      1 SKU025 Rose Sharbat 750ml               3881.6         1009204.85         3307173.49     30.52
+Beverages                      2 SKU024 Coconut Water 200ml              2607.2          860388.74         3307173.49     26.02
+Beverages                      3 SKU022 Filter Coffee 250g               4907.6          760680.77         3307173.49     23.00
+Diyas & Decor                  1 SKU012 Rangoli Colour Set               2230.6         1070670.31         2884140.83     37.12
+Diyas & Decor                  2 SKU011 Clay Diya Pack of 12             1641.5          878182.87         2884140.83     30.45
+Diyas & Decor                  3 SKU015 Torana Door Hanging              1617.2          363876.34         2884140.83     12.62
+Dry Fruits                     1 SKU006 Almonds 500g                     1811.9         1938768.07         7915191.37     24.49
+Dry Fruits                     2 SKU007 Cashews 500g                     1830.2         1894293.36         7915191.37     23.93
+Dry Fruits                     3 SKU008 Raisins 500g                     1749.1         1609152.36         7915191.37     20.33
+Snacks                         1 SKU016 Namkeen Mix 400g                 6054.0         1119986.19         3056078.65     36.65
+Snacks                         2 SKU020 Masala Peanuts 200g              3286.6          591581.14         3056078.65     19.36
+Snacks                         3 SKU018 Chakli 250g                      4530.7          475725.03         3056078.65     15.57
+Staples                        1 SKU029 Sugar 1kg                        5475.4         3449487.31        12136581.12     28.42
+Staples                        2 SKU026 Sunflower Oil 1L                 3447.4         2982037.91        12136581.12     24.57
+Staples                        3 SKU030 Ghee 500ml                       4818.3         2794611.32        12136581.12     23.03
+Sweets                         1 SKU005 Rasgulla Tin 1kg                 2344.6         1582578.83         5671597.85     27.90
+Sweets                         2 SKU004 Motichoor Ladoo 500g             2830.3         1273620.09         5671597.85     22.46
+Sweets                         3 SKU002 Soan Papdi 500g                  1520.1         1254076.05         5671597.85     22.11
+```
