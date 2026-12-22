@@ -34,6 +34,28 @@ Use these two tables:
 - Do not modify the input CSV files.
 - Use only Python standard library and `pandas`.
 
+
+
+
+## D3. Reusable Entry — Category Festive Uplift SQL (SQLite)
+
+- **Name:** Category Festive Uplift Audit SQL
+- **Use When:** Generating or reviewing a SQLite query that computes festive-week uplift by category against a prior 12-week non-festive baseline.
+- **Inputs:** `{target_week}`, `{baseline_start}`, `{baseline_end}`, `{festival_label}`, `{cleaned_table}`, `{sku_table}`, `{calendar_table}`
+- **Prompt:**
+  Write a SQLite query using `{cleaned_table}`, `{sku_table}`, and `{calendar_table}` to calculate festive uplift by category for `{target_week}` (`{festival_label}`):
+  1. Normalize `sku_id` with `UPPER(TRIM(...))` when joining `{sku_table}` and exclude rows where `weekly_units IS NULL`.
+  2. Compute the baseline average using only non-festive weeks (`is_festive_week = 0`) between `{baseline_start}` and `{baseline_end}` (`{target_week} - 12` to `{target_week} - 1`).
+  3. Compute uplift for `{target_week}` using `ROUND(1.0 * w.units / b.base_units, 2)` to avoid SQLite integer-division truncation.
+  4. Use only the columns listed above; list assumptions instead of guessing for any edge case.
+- **Check Before Sending:**
+  - [ ] Target week verified against `calendar` (`week_no = 96` is `Diwali`, not `95` `Diwali run-up`).
+  - [ ] Lookback window covers `{target_week} - 12` to `{target_week} - 1` (`84–95` for Diwali, not shifted `83–94`).
+  - [ ] Festive weeks excluded from baseline (`is_festive_week = 0`; confirmed weeks `86`, `88`, `92`, `93`, `95` had `is_festive_week = 1`).
+  - [ ] Cleaned `weekly_demand` table used instead of `raw_daily_sales` (`30,374` raw rows had `242` `NULL` `units_sold`, `0` negative).
+  - [ ] Join keys normalized (`UPPER(TRIM(sku_id))`) and uplift uses `1.0 *` float division to prevent SQLite truncation.
+- **Last Updated:** 2026-12-22
+
 ### Format
 1. A short bullet list of assumptions.
 2. One clean Python code block with both functions and brief comments showing R2, R3, and R4.
