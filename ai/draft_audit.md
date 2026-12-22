@@ -24,7 +24,7 @@
    - Proof: Raw table contains `30,374` rows with `242` `NULL` `units_sold` values (`0` negative).
    - Fix: Query the cleaned `weekly_demand` table with `weekly_units IS NOT NULL` and normalized `sku_id` joins.
 5. **Integer-division / float safety**
-   - Proof: Uncast division in SQLite risks truncation if operands are integers.
+   - Proof: Running `SELECT 100 / 200 AS wrong, 1.0 * 100 / 200 AS right;` in SQLite returned `wrong = 0` and `right = 0.5`.
    - Fix: Compute uplift with `1.0 * w.units / b.base_units`.
 
 ## 3. Corrected Query Output (`weekly_demand`, Week 96)
