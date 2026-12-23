@@ -41,3 +41,21 @@ Sweets                         1 SKU005 Rasgulla Tin 1kg                 2344.6 
 Sweets                         2 SKU004 Motichoor Ladoo 500g             2830.3         1273620.09         5671597.85     22.46
 Sweets                         3 SKU002 Soan Papdi 500g                  1520.1         1254076.05         5671597.85     22.11
 ```
+
+
+## Model card
+
+- **Target & horizon:** Weekly SKU demand (`forecast_units` and `value_inr`) for weeks 145–148 across the 30-SKU cluster (`outputs/forecast_next4w.csv`); cold-start SKUs (`SKU031`, `SKU032`, `SKU033`) are reported separately in `outputs/forecast_cold_start.csv` (3,370,340.0 INR total, not summed into the cluster).
+- **Data & period:** Cleaned daily sales (`clean_daily_sales.csv`), weekly demand (`data/weekly_demand.csv`), `data/sku_master.csv`, and calendar flags through week 144 (raw daily table contained 30,374 rows with 242 NULL `units_sold` values and 0 negative rows).
+- **Method:**
+  1. Aggregate cleaned sales to `weekly_demand` and normalize `sku_id` joins.
+  2. Exclude cold-start SKUs (`launch_date` 2025-09-08) from the main cluster under R2.
+  3. Compute non-festive baseline demand (`is_festive_week = 0`, float division safe).
+  4. Apply festival uplift multipliers from `calendar` (verified against week 96 Diwali vs. week 95 run-up).
+  5. Generate 4-week forecasts and ±20% error bands (`lower_units`, `upper_units`).
+- **Accuracy bounds:** Rolling backtest (C1, origins 94, 113, 134; horizon 4) achieved 8.81% MAPE with uplift vs. 16.22% without uplift (-7.41 pp delta, C2). For the 4-week cluster forecast (87,707.23 units; 34,970,763.31 INR), the C3 unit band is 70,224.76 to 108,558.26 units.
+- **Drift risks & re-fit triggers:**
+  - *Demand/APE drift:* Watch 4-week rolling APE; re-fit if > 1.5× backtest average APE (8.81%).
+  - *Price/mix drift:* Watch category median `price_inr` vs. `sku_master`; re-fit if median shifts > 15%.
+  - *Calendar/assortment shift:* Watch unmapped or new `sku_id` count; re-fit if > 5% of rows lack history.
+- **Limitations:** Underlying data is synthetic; each festival has only two or three past occurrences; cold-start INR relies on category-median `price_inr` proxies rather than SKU-level catalog prices.
