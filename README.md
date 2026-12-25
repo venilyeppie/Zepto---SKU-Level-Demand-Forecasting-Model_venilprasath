@@ -55,6 +55,24 @@ Sweets                         3 SKU002 Soan Papdi 500g                  1520.1 
   5. Generate 4-week forecasts and ±20% error bands (`lower_units`, `upper_units`).
 - **Accuracy bounds:** Rolling backtest (C1, origins 94, 113, 134; horizon 4) achieved 8.81% MAPE with uplift vs. 16.22% without uplift (-7.41 pp delta, C2). For the 4-week cluster forecast (87,707.23 units; 34,970,763.31 INR), the C3 unit band is 70,224.76 to 108,558.26 units.
 - **Drift risks & re-fit triggers:**
+
+
+## Model card
+
+- **Target & horizon:** 4-week SKU demand (`forecast_units`, `value_inr`) for weeks 145–148 across 30 regular SKUs (`outputs/forecast_next4w.csv`); cold-start SKUs (`SKU031`–`SKU033`) are separate in `outputs/forecast_cold_start.csv` (3,370,340.0 INR).
+- **Data & period:** `clean_daily_sales.csv`, `data/weekly_demand.csv`, `data/sku_master.csv`, and calendar flags through week 144 (30,374 raw rows; 242 nulls; 0 negatives).
+- **Method:**
+  1. Aggregate cleaned daily sales to weekly demand.
+  2. Exclude cold-start SKUs (`launch_date` 2025-09-08).
+  3. Compute non-festive baseline (`is_festive_week = 0`).
+  4. Apply festival uplift multipliers from `calendar`.
+  5. Forecast 4 weeks with ±20% error bands (`lower_units`, `upper_units`).
+- **Accuracy bounds:** Backtest (origins 94, 113, 134) gave 8.81% MAPE with uplift vs. 16.22% without (-7.41 pp delta, C2). Next 4-week cluster band (C3) is 70,224.76–108,558.26 units (point: 87,707.23 units; 34,970,763.31 INR).
+- **Drift risks & re-fit triggers:**
+  - *APE drift:* 4-week rolling APE > 1.5× backtest average (8.81%).
+  - *Price drift:* Category median `price_inr` shifts > 15%.
+  - *Assortment drift:* Unmapped/new SKUs > 5% of rows.
+- **Limitations:** Synthetic data; only 2–3 past occurrences per festival; cold-start INR uses category-median `price_inr` proxies.
   - *Demand/APE drift:* Watch 4-week rolling APE; re-fit if > 1.5× backtest average APE (8.81%).
   - *Price/mix drift:* Watch category median `price_inr` vs. `sku_master`; re-fit if median shifts > 15%.
   - *Calendar/assortment shift:* Watch unmapped or new `sku_id` count; re-fit if > 5% of rows lack history.
