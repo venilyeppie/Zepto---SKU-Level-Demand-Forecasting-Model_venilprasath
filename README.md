@@ -43,7 +43,7 @@ Sweets                         3 SKU002 Soan Papdi 500g                  1520.1 
 ```
 
 
-## E2. Model cardModel card
+## E2. Model card
 
 - **Target & horizon:** Weekly SKU demand (`forecast_units` and `value_inr`) for weeks 145–148 across the 30-SKU cluster (`outputs/forecast_next4w.csv`); cold-start SKUs (`SKU031`, `SKU032`, `SKU033`) are reported separately in `outputs/forecast_cold_start.csv` (3,370,340.0 INR total, not summed into the cluster).
 - **Data & period:** Cleaned daily sales (`clean_daily_sales.csv`), weekly demand (`data/weekly_demand.csv`), `data/sku_master.csv`, and calendar flags through week 144 (raw daily table contained 30,374 rows with 242 NULL `units_sold` values and 0 negative rows).
