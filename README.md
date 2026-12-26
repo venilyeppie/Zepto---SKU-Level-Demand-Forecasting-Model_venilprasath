@@ -43,19 +43,19 @@ Sweets                         3 SKU002 Soan Papdi 500g                  1520.1 
 ```
 
 
-## E2. Model card
+## Model card
 
-- **Target & horizon:** Weekly SKU demand (`forecast_units` and `value_inr`) for weeks 145–148 across the 30-SKU cluster (`outputs/forecast_next4w.csv`); cold-start SKUs (`SKU031`, `SKU032`, `SKU033`) are reported separately in `outputs/forecast_cold_start.csv` (3,370,340.0 INR total, not summed into the cluster).
-- **Data & period:** Cleaned daily sales (`clean_daily_sales.csv`), weekly demand (`data/weekly_demand.csv`), `data/sku_master.csv`, and calendar flags through week 144 (raw daily table contained 30,374 rows with 242 NULL `units_sold` values and 0 negative rows).
+- **Target & horizon:** Four-week demand forecast (`forecast_units` and `value_inr`) for weeks 145–148 (`2025-10-06` to `2025-10-27`) across the 30-SKU main cluster (`outputs/forecast_next4w.csv`, 120 rows; peaking in week 147 Diwali at 29,851.68 units / ₹1,22,22,900). Cold-start SKUs (`SKU031`–`SKU033`, launched `2025-09-08`) are reported separately in `outputs/forecast_cold_start.csv` (₹33,70,340.00 total)[cite: 7].
+- **Data & period:** Synthetic daily sales (`data/raw_daily_sales.csv`: 30,374 rows, 242 NULL `units_sold`, 0 negative rows) cleaned to `data/clean_daily_sales.csv` (30,324 rows, 254 blanks preserved) and aggregated to `data/weekly_demand.csv` (4,332 rows, 33 SKUs, weeks 1–144, `2023-01-02` to `2025-10-05`), joined with `data/sku_master.csv` and `data/calendar.csv`[cite: 7].
 - **Method:**
-  1. Aggregate cleaned sales to `weekly_demand` and normalize `sku_id` joins.
-  2. Exclude cold-start SKUs (`launch_date` 2025-09-08) from the main cluster under R2.
-  3. Compute non-festive baseline demand (`is_festive_week = 0`, float division safe).
-  4. Apply festival uplift multipliers from `calendar` (verified against week 96 Diwali vs. week 95 run-up).
-  5. Generate 4-week forecasts and ±20% error bands (`lower_units`, `upper_units`).
-- **Accuracy bounds:** Rolling backtest (C1, origins 94, 113, 134; horizon 4) achieved 8.81% MAPE with uplift vs. 16.22% without uplift (-7.41 pp delta, C2). For the 4-week cluster forecast (87,707.23 units; 34,970,763.31 INR), the C3 unit band is 70,224.76 to 108,558.26 units.
+  1. Clean daily sales: drop 50 exact duplicates, strip/uppercase `sku_id`, parse `price_inr` to integer, blank 12 entry errors (`units_sold > 1,000`), and keep other NULLs blank.
+  2. Aggregate to weekly demand in SQL (`7.0 * AVG(units_sold)`, `MAX(price_inr)`).
+  3. Compute each SKU's non-festive 12-week baseline (`[W-12, W-1]`, `is_festive_week = 0`, requiring ≥ 4 non-festive weeks—excluding `SKU031`–`SKU033` under R2).
+  4. Estimate historical festive uplift multipliers (`actual / baseline`) per `(category, festival_label)` using only weeks ≤ `origin`.
+  5. Forecast weeks `origin + 1` to `origin + 4` as `baseline × multiplier` with error bands (`lower_units`, `upper_units`), valuing cold-start SKUs via category-median `price_inr` (`Sweets`: ₹560, `Diyas & Decor`: ₹235)[cite: 7].
+- **Accuracy bounds:** Rolling backtest across origins 94, 113, and 134 (360 rows, C1) achieved **8.81%** overall MAPE with uplift vs. **16.22%** without uplift (**-7.41 pp** delta, C2; festive error dropped from 28.17% to 10.39%, non-festive stayed 7.69%). Using backtest relative error (`mu = 0.0192`, `s = 0.1115`, factors `0.8007` to `1.2377`, C3; 96.67% in-band coverage), the 4-week cluster forecast (**87,707.23 units**; **₹3,49,70,763.31**) spans **70,224.76 to 108,558.26 units**[cite: 7].
 - **Drift risks & re-fit triggers:**
-  - *Demand/APE drift:* Watch 4-week rolling APE; re-fit if > 1.5× backtest average APE (8.81%).
-  - *Price/mix drift:* Watch category median `price_inr` vs. `sku_master`; re-fit if median shifts > 15%.
-  - *Calendar/assortment shift:* Watch unmapped or new `sku_id` count; re-fit if > 5% of rows lack history.
-- **Limitations:** Underlying data is synthetic; each festival has only two or three past occurrences; cold-start INR relies on category-median `price_inr` proxies rather than SKU-level catalog prices.
+  - *Forecast error drift:* Monitor 4-week rolling APE; re-fit if > 1.5× backtest average APE (`8.81%`).
+  - *Price/mix drift:* Monitor category median `price_inr` vs. `sku_master.csv`; re-fit if median shifts > 15%.
+  - *Assortment/cold-start drift:* Monitor unmapped or new `sku_id` share; re-fit if > 5% of rows lack ≥ 4 non-festive weeks[cite: 7].
+- **Limitations:** Underlying data is synthetic; each festival has only two or three past occurrences (2023–2025); cold-start INR values rely on category-median `price_inr` proxies rather than SKU-level catalog prices[cite: 7].
