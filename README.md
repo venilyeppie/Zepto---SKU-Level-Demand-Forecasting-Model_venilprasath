@@ -43,7 +43,7 @@ Sweets                         3 SKU002 Soan Papdi 500g                  1520.1 
 ```
 
 
-##E2. Model card
+## E2. Model card
 
 - **Target & horizon:** Four-week demand forecast (`forecast_units` and `value_inr`) for weeks 145–148 (`2025-10-06` to `2025-10-27`) across the 30-SKU main cluster (`outputs/forecast_next4w.csv`, 120 rows; peaking in week 147 Diwali at 29,851.68 units / ₹1,22,22,900). Cold-start SKUs (`SKU031`–`SKU033`, launched `2025-09-08`) are reported separately in `outputs/forecast_cold_start.csv` (₹33,70,340.00 total).
 - **Data & period:** Synthetic daily sales (`data/raw_daily_sales.csv`: 30,374 rows, 242 NULL `units_sold`, 0 negative rows) cleaned to `data/clean_daily_sales.csv` (30,324 rows, 254 blanks preserved) and aggregated to `data/weekly_demand.csv` (4,332 rows, 33 SKUs, weeks 1–144, `2023-01-02` to `2025-10-05`), joined with `data/sku_master.csv` and `data/calendar.csv.
