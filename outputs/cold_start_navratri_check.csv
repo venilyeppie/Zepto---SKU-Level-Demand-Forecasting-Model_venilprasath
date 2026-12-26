@@ -1,0 +1,7 @@
+sku_id,category,week_no,n_weeks,own_baseline,navratri_mult,predicted_units,actual_units,ape_pct
+SKU031,Sweets,143,2,613.0,1.247596,764.78,886.0,13.68
+SKU031,Sweets,144,2,613.0,1.247596,764.78,718.0,6.51
+SKU032,Sweets,143,2,505.5,1.247596,630.66,804.0,21.56
+SKU032,Sweets,144,2,505.5,1.247596,630.66,791.0,20.27
+SKU033,Diyas & Decor,143,2,304.5,1.108038,337.4,409.0,17.51
+SKU033,Diyas & Decor,144,2,304.5,1.108038,337.4,370.0,8.81
